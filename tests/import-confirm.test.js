@@ -1,17 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { exportJSON, importJSON } from '../js/store.js';
 
-test('validate first and commit only after confirmation', (t) => {
+
+test('validate first and commit only after confirmation', async (t) => {
   const writes = [];
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   Object.defineProperty(globalThis, 'localStorage', {
-    configurable: true, value: { setItem: (...args) => writes.push(args) },
+    configurable: true, value: { getItem: () => null, setItem: (...args) => writes.push(args) },
   });
   t.after(() => {
     if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
     else delete globalThis.localStorage;
   });
+  const { exportJSON, importJSON } = await import('../js/store.js');
   importJSON(JSON.stringify({ logs: { '2025-01-01': { note: 'keep' } }, settings: { name: 'A' } }));
   const before = exportJSON();
   writes.length = 0;
